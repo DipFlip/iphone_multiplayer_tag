@@ -73,4 +73,36 @@ final class GameRulesTests: XCTestCase {
         XCTAssertEqual(candidate?.targetID, targetID)
         XCTAssertNotNil(candidate?.distance)
     }
+
+    func testHealthPickupRestoresHealthAndRemovesPickup() {
+        let playerID = UUID(uuidString: "50000000-0000-0000-0000-000000000000")!
+        let pickupID = UUID(uuidString: "60000000-0000-0000-0000-000000000000")!
+        let now: TimeInterval = 42
+
+        var playerMatrix = matrix_identity_float4x4
+        playerMatrix.columns.3 = SIMD4<Float>(0.05, 0, 0, 1)
+
+        let player = PlayerState(
+            id: playerID,
+            displayName: "Player",
+            color: .lime,
+            health: 25,
+            status: .alive,
+            lastTransform: TransformSnapshot(matrix: playerMatrix, timestamp: now),
+            trackingStatus: .colocalized
+        )
+        let pickup = HealthPickup(id: pickupID, position: SIMD3<Float>(0, 0, 0), spawnTime: now)
+
+        XCTAssertEqual(GameRules.nearestHealthPickup(for: player, pickups: [pickup], now: now)?.id, pickupID)
+
+        let result = GameRules.applyHealthPickup(
+            players: [playerID: player],
+            pickups: [pickup],
+            playerID: playerID,
+            pickupID: pickupID
+        )
+
+        XCTAssertEqual(result?.players[playerID]?.health, GameConstants.maxHealth)
+        XCTAssertEqual(result?.pickups, [])
+    }
 }

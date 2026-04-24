@@ -15,6 +15,8 @@
 		5C93469E9AF2C253087948A4 /* GameModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F3B699C7818528B17B9198 /* GameModels.swift */; };
 		70D2C2DFAFA77C3B765F0520 /* ARGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5AE1393E4F1AE3FCAD91C6 /* ARGameView.swift */; };
 		7407413807D8523D7BEE8209 /* MultipeerGameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2165280EBAE2A152F2CD12 /* MultipeerGameSession.swift */; };
+		7D01759B846F4A23A0A7E010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6E9F255B577349A891213B9A /* Assets.xcassets */; };
+		86354AD00FA9C3AE36E557B2 /* skull.png in Resources */ = {isa = PBXBuildFile; fileRef = D0B7374BB71E04172426F10F /* skull.png */; };
 		95BE4D5D4C69CE3B5E308CE5 /* iPhoneMultiplayerTagApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2FADBE1812F92913C3054EA /* iPhoneMultiplayerTagApp.swift */; };
 		A1E1B7508BE458F3826C68CA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00761DCDDFDD50B8717BFA28 /* ContentView.swift */; };
 		C41C6C3EDCDC8CCAFF51DEC5 /* NetworkPacketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32BA274326491377DC3CAB6 /* NetworkPacketTests.swift */; };
@@ -35,6 +37,7 @@
 		00761DCDDFDD50B8717BFA28 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		0A7E5C23D42DFCD530B50438 /* HostElectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostElectionTests.swift; sourceTree = "<group>"; };
 		5A6ED7B04E4F0EC8DCB2B686 /* iPhoneMultiplayerTagTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = iPhoneMultiplayerTagTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E9F255B577349A891213B9A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		74DA4FDEB38471248AE2732A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A32BA274326491377DC3CAB6 /* NetworkPacketTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkPacketTests.swift; sourceTree = "<group>"; };
 		AB629758DA06133FECC54637 /* NetworkPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkPacket.swift; sourceTree = "<group>"; };
@@ -44,6 +47,7 @@
 		C2A7FBF7C607350A8024FF5E /* GameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStore.swift; sourceTree = "<group>"; };
 		C6D9C7EFCEB22954DCE56983 /* iPhoneMultiplayerTag.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iPhoneMultiplayerTag.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF5AE1393E4F1AE3FCAD91C6 /* ARGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARGameView.swift; sourceTree = "<group>"; };
+		D0B7374BB71E04172426F10F /* skull.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skull.png; sourceTree = "<group>"; };
 		D2FADBE1812F92913C3054EA /* iPhoneMultiplayerTagApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iPhoneMultiplayerTagApp.swift; sourceTree = "<group>"; };
 		E17419E9874DDFBF5935E4F7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E386465D37233FDC5EA73B17 /* GameRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRulesTests.swift; sourceTree = "<group>"; };
@@ -63,6 +67,14 @@
 			path = iPhoneMultiplayerTagTests;
 			sourceTree = "<group>";
 		};
+		35FE4844C526D94A945248C0 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D0B7374BB71E04172426F10F /* skull.png */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		7E5EEC01AC2353FB4EE06F06 = {
 			isa = PBXGroup;
 			children = (
@@ -76,6 +88,7 @@
 			isa = PBXGroup;
 			children = (
 				CF5AE1393E4F1AE3FCAD91C6 /* ARGameView.swift */,
+				6E9F255B577349A891213B9A /* Assets.xcassets */,
 				00761DCDDFDD50B8717BFA28 /* ContentView.swift */,
 				F4F3B699C7818528B17B9198 /* GameModels.swift */,
 				B5879E6F30BE9ED6C052FD51 /* GameRules.swift */,
@@ -84,6 +97,7 @@
 				D2FADBE1812F92913C3054EA /* iPhoneMultiplayerTagApp.swift */,
 				BC2165280EBAE2A152F2CD12 /* MultipeerGameSession.swift */,
 				AB629758DA06133FECC54637 /* NetworkPacket.swift */,
+				35FE4844C526D94A945248C0 /* Resources */,
 			);
 			path = iPhoneMultiplayerTag;
 			sourceTree = "<group>";
@@ -123,6 +137,7 @@
 			buildConfigurationList = EE99EF26301F5C5F90F2D367 /* Build configuration list for PBXNativeTarget "iPhoneMultiplayerTag" */;
 			buildPhases = (
 				F0A26D8FC36FDA9D1A5D75B2 /* Sources */,
+				055A58AF40A04E7B9D8521EA /* Resources */,
 			);
 			buildRules = (
 			);
@@ -169,6 +184,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		055A58AF40A04E7B9D8521EA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D01759B846F4A23A0A7E010 /* Assets.xcassets in Resources */,
+				86354AD00FA9C3AE36E557B2 /* skull.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9627CCC38863AF0E18B33F18 /* Sources */ = {

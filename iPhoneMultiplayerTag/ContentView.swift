@@ -12,6 +12,8 @@ struct ContentView: View {
 
             HUDOverlay(store: store)
 
+            DamageFlashOverlay(trigger: store.hitFeedbackTrigger)
+
             if store.phase == .lobby {
                 LobbyOverlay(store: store)
             }
@@ -321,6 +323,34 @@ private struct RoundEndedOverlay: View {
             return "Round Over"
         }
         return "\(winner.displayName) Wins"
+    }
+}
+
+private struct DamageFlashOverlay: View {
+    let trigger: Int
+    @State private var opacity = 0.0
+
+    var body: some View {
+        Color.red
+            .opacity(opacity)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .onChange(of: trigger) { _, value in
+                guard value > 0 else { return }
+                flash()
+            }
+    }
+
+    private func flash() {
+        withAnimation(.easeOut(duration: 0.04)) {
+            opacity = 0.42
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+            withAnimation(.easeOut(duration: 0.35)) {
+                opacity = 0
+            }
+        }
     }
 }
 

@@ -22,8 +22,10 @@ enum GameMessage: Codable, Equatable {
     case fireRequest(FireRequest)
     case shotSpawned(Shot)
     case hitConfirmed(HitEvent)
+    case obstacleHit(ObstacleHitEvent)
     case playerState(PlayerState)
     case scoreboard(ScoreboardSnapshot)
+    case healthPickups([HealthPickup])
     case roundEnded(RoundEnded)
     case resyncRequest(requesterID: UUID)
 }

@@ -19,7 +19,14 @@ enum GameConstants {
     static let shotCooldown: TimeInterval = 0.35
     static let poseBroadcastInterval: TimeInterval = 0.12
     static let hitParticleCount = 10
+    static let obstacleHitParticleCount = 3
     static let hitParticleGravity: Float = -3.8
+    static let healthPickupSpawnInterval: TimeInterval = 5
+    static let maxHealthPickups = 4
+    static let healthPickupRange: Float = 0.20
+    static let healthPickupVisualSize: Float = 0.09
+    static let healthPickupFloatAmplitude: Float = 0.08
+    static let healthPickupFloatPeriod: TimeInterval = 5
 }
 
 enum ShootStatus: Equatable {
@@ -242,6 +249,24 @@ struct HitEffect: Identifiable, Equatable {
     }
 }
 
+struct HealthPickup: Identifiable, Codable, Equatable {
+    var id: UUID
+    var position: CodableVector3
+    var spawnTime: TimeInterval
+
+    init(id: UUID = UUID(), position: SIMD3<Float>, spawnTime: TimeInterval) {
+        self.id = id
+        self.position = CodableVector3(position)
+        self.spawnTime = spawnTime
+    }
+
+    func displayPosition(at time: TimeInterval) -> SIMD3<Float> {
+        let phase = Float((time - spawnTime) / GameConstants.healthPickupFloatPeriod) * 2 * Float.pi
+        let offset = sin(phase) * GameConstants.healthPickupFloatAmplitude
+        return position.simd + SIMD3<Float>(0, offset, 0)
+    }
+}
+
 struct HelloMessage: Codable, Equatable {
     var playerID: UUID
     var displayName: String
@@ -267,6 +292,13 @@ struct HitEvent: Codable, Equatable {
     var shooterScore: Int
     var isElimination: Bool
     var respawnReadyAt: TimeInterval?
+    var timestamp: TimeInterval
+}
+
+struct ObstacleHitEvent: Codable, Equatable {
+    var shotID: UUID
+    var position: CodableVector3
+    var color: PlayerPalette
     var timestamp: TimeInterval
 }
 

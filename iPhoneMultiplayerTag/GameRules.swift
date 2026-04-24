@@ -159,4 +159,47 @@ enum GameRules {
             }
             .min { $0.distance < $1.distance }
     }
+
+    static func nearestHealthPickup(
+        for player: PlayerState,
+        pickups: [HealthPickup],
+        now: TimeInterval,
+        pickupRange: Float = GameConstants.healthPickupRange
+    ) -> HealthPickup? {
+        guard player.isAlive,
+              player.trackingStatus == .colocalized,
+              let transform = player.lastTransform,
+              now - transform.timestamp <= GameConstants.stalePoseInterval
+        else {
+            return nil
+        }
+
+        return pickups
+            .filter { simd_distance(transform.position, $0.displayPosition(at: now)) <= pickupRange }
+            .min {
+                simd_distance(transform.position, $0.displayPosition(at: now)) <
+                    simd_distance(transform.position, $1.displayPosition(at: now))
+            }
+    }
+
+    static func applyHealthPickup(
+        players: [UUID: PlayerState],
+        pickups: [HealthPickup],
+        playerID: UUID,
+        pickupID: UUID
+    ) -> (players: [UUID: PlayerState], pickups: [HealthPickup])? {
+        guard var player = players[playerID],
+              player.isAlive,
+              pickups.contains(where: { $0.id == pickupID })
+        else {
+            return nil
+        }
+
+        player.health = GameConstants.maxHealth
+
+        var updatedPlayers = players
+        updatedPlayers[playerID] = player
+        let updatedPickups = pickups.filter { $0.id != pickupID }
+        return (updatedPlayers, updatedPickups)
+    }
 }

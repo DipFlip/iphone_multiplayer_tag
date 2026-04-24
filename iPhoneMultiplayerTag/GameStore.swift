@@ -10,21 +10,26 @@ final class GameStore: ObservableObject {
     @Published private(set) var phase: GamePhase = .lobby
     @Published private(set) var activeShots: [Shot] = []
     @Published private(set) var effects: [HitEffect] = []
+    @Published private(set) var healthPickups: [HealthPickup] = []
     @Published private(set) var statusText = "Looking for players"
     @Published private(set) var connectedPeerCount = 0
     @Published private(set) var roundWinnerID: UUID?
     @Published private(set) var shootStatus: ShootStatus = .notInRound
+    @Published private(set) var hitFeedbackTrigger = 0
 
     let localPlayerID: UUID
 
     private let network: MultipeerGameSession
     private var peerToPlayerID: [MCPeerID: UUID] = [:]
     private var participantPoseTimes: [UUID: TimeInterval] = [:]
+    private var participantTransformsByARSessionID: [UUID: TransformSnapshot] = [:]
+    private var networkPlayerTransforms: [UUID: TransformSnapshot] = [:]
     private var localARSessionID: UUID?
     private var hasStartedNetworking = false
     private var timer: Timer?
     private var lastPoseBroadcastAt: TimeInterval = 0
     private var lastShotAt: TimeInterval = 0
+    private var lastHealthPickupSpawnAt: TimeInterval = 0
     private var collaborationReceiver: ((Data) -> Void)?
     private var pendingHitShotIDs = Set<UUID>()
 
@@ -128,8 +133,10 @@ final class GameStore: ObservableObject {
     }
 
     func updateLocalCameraTransform(_ matrix: simd_float4x4, trackingStatus: TrackingStatus, timestamp: TimeInterval) {
+        let snapshot = TransformSnapshot(matrix: matrix, timestamp: timestamp)
+        networkPlayerTransforms[localPlayerID] = snapshot
         updatePlayer(localPlayerID) { player in
-            player.lastTransform = TransformSnapshot(matrix: matrix, timestamp: timestamp)
+            player.lastTransform = snapshot
             player.trackingStatus = trackingStatus
         }
         updateShootStatus(now: timestamp)
@@ -140,12 +147,16 @@ final class GameStore: ObservableObject {
     }
 
     func updateParticipantTransform(arSessionID: UUID, matrix: simd_float4x4, timestamp: TimeInterval) {
+        let snapshot = TransformSnapshot(matrix: matrix, timestamp: timestamp)
+        participantTransformsByARSessionID[arSessionID] = snapshot
         guard let playerID = players.values.first(where: { $0.arSessionID == arSessionID })?.id else { return }
-        participantPoseTimes[playerID] = timestamp
-        updatePlayer(playerID) { player in
-            player.lastTransform = TransformSnapshot(matrix: matrix, timestamp: timestamp)
-            player.trackingStatus = .colocalized
-        }
+        applyParticipantTransform(snapshot, to: playerID)
+    }
+
+    func hostWorldPosition(_ position: SIMD3<Float>, now: TimeInterval) -> SIMD3<Float>? {
+        guard let transform = hostWorldToLocalTransform(now: now) else { return nil }
+        let result = transform * SIMD4<Float>(position.x, position.y, position.z, 1)
+        return SIMD3<Float>(result.x, result.y, result.z)
     }
 
     func setReady(_ isReady: Bool) {
@@ -156,6 +167,7 @@ final class GameStore: ObservableObject {
             roundWinnerID = nil
             activeShots.removeAll()
             effects.removeAll()
+            healthPickups.removeAll()
         }
 
         updatePlayer(localPlayerID) { player in
@@ -199,6 +211,25 @@ final class GameStore: ObservableObject {
             network.sendToAll(.game(.fireRequest(request)), reliably: true)
         }
         updateShootStatus(now: now)
+    }
+
+    func registerObstacleHit(shotID: UUID, position: SIMD3<Float>) {
+        guard isHost,
+              phase == .inRound,
+              let shot = activeShots.first(where: { $0.id == shotID })
+        else {
+            return
+        }
+
+        pendingHitShotIDs.remove(shotID)
+        let event = ObstacleHitEvent(
+            shotID: shotID,
+            position: CodableVector3(position),
+            color: players[shot.shooterID]?.color ?? .orange,
+            timestamp: Date.timeIntervalSinceReferenceDate
+        )
+        applyObstacleHitEvent(event)
+        network.sendToAll(.game(.obstacleHit(event)), reliably: true)
     }
 
     private func configureNetworkCallbacks() {
@@ -271,6 +302,9 @@ final class GameStore: ObservableObject {
         case let .hitConfirmed(event):
             applyHitEvent(event)
 
+        case let .obstacleHit(event):
+            applyObstacleHitEvent(event)
+
         case let .playerState(player):
             guard player.id != localPlayerID else { return }
             mergePlayer(player)
@@ -278,12 +312,16 @@ final class GameStore: ObservableObject {
         case let .scoreboard(snapshot):
             mergeScoreboard(snapshot)
 
+        case let .healthPickups(pickups):
+            healthPickups = pickups
+
         case let .roundEnded(roundEnded):
             applyRoundEnded(roundEnded)
 
         case .resyncRequest:
             guard isHost else { return }
             broadcastScoreboard(reliably: true)
+            broadcastHealthPickups(reliably: true)
         }
     }
 
@@ -330,26 +368,33 @@ final class GameStore: ObservableObject {
             return
         }
 
-        let roundPlayers = GameRules.resetForRound(players: players, now: Date.timeIntervalSinceReferenceDate, resetScores: true)
+        let now = Date.timeIntervalSinceReferenceDate
+        let roundPlayers = GameRules.resetForRound(players: players, now: now, resetScores: true)
         players = roundPlayers
         phase = .inRound
         roundWinnerID = nil
-        updateShootStatus(now: Date.timeIntervalSinceReferenceDate)
+        healthPickups.removeAll()
+        lastHealthPickupSpawnAt = now - GameConstants.healthPickupSpawnInterval
+        updateShootStatus(now: now)
 
-        let snapshot = RoundSnapshot(startedAt: Date.timeIntervalSinceReferenceDate, players: sortedPlayers)
+        let snapshot = RoundSnapshot(startedAt: now, players: sortedPlayers)
         network.sendToAll(.game(.startRound(snapshot)), reliably: true)
+        broadcastHealthPickups(reliably: true)
     }
 
     private func applyRoundStart(_ snapshot: RoundSnapshot) {
+        rememberHostTransform(from: snapshot.players)
         var updated = players
         for player in snapshot.players {
-            updated[player.id] = player
+            updated[player.id] = playerByApplyingNetworkState(player, preservingPoseFrom: updated[player.id])
         }
         players = updated
         phase = .inRound
         roundWinnerID = nil
         activeShots.removeAll()
         effects.removeAll()
+        healthPickups.removeAll()
+        lastHealthPickupSpawnAt = snapshot.startedAt - GameConstants.healthPickupSpawnInterval
         updateShootStatus(now: Date.timeIntervalSinceReferenceDate)
     }
 
@@ -362,11 +407,15 @@ final class GameStore: ObservableObject {
         }
 
         let now = Date.timeIntervalSinceReferenceDate
+        guard let shooterTransform = trustedShotTransform(for: request.shooterID, now: now) else {
+            return
+        }
+
         let shot = Shot(
             id: request.shotID,
             shooterID: request.shooterID,
-            origin: request.origin.simd,
-            direction: request.direction.simd,
+            origin: shooterTransform.position,
+            direction: shooterTransform.forward,
             spawnTime: now
         )
         appendShotIfNeeded(shot)
@@ -424,32 +473,49 @@ final class GameStore: ObservableObject {
         }
         let targetColor = players[event.targetID]?.color ?? .cyan
         effects.append(contentsOf: makeHitParticles(at: event.position.simd, color: targetColor, startTime: event.timestamp))
+        if event.targetID == localPlayerID {
+            triggerLocalHitFeedback()
+        }
         updateShootStatus(now: Date.timeIntervalSinceReferenceDate)
+    }
+
+    private func applyObstacleHitEvent(_ event: ObstacleHitEvent) {
+        activeShots.removeAll { $0.id == event.shotID }
+        effects.append(contentsOf: makeObstacleHitParticles(
+            at: event.position.simd,
+            color: event.color,
+            startTime: event.timestamp
+        ))
     }
 
     private func endRound(winnerID: UUID) {
         phase = .roundEnded
         roundWinnerID = winnerID
+        healthPickups.removeAll()
         updateShootStatus(now: Date.timeIntervalSinceReferenceDate)
         let roundEnded = RoundEnded(winnerID: winnerID, endedAt: Date.timeIntervalSinceReferenceDate, players: sortedPlayers)
         network.sendToAll(.game(.roundEnded(roundEnded)), reliably: true)
+        broadcastHealthPickups(reliably: true)
     }
 
     private func applyRoundEnded(_ roundEnded: RoundEnded) {
+        rememberHostTransform(from: roundEnded.players)
         var updated = players
         for player in roundEnded.players {
-            updated[player.id] = player
+            updated[player.id] = playerByApplyingNetworkState(player, preservingPoseFrom: updated[player.id])
         }
         players = updated
         phase = .roundEnded
         roundWinnerID = roundEnded.winnerID
+        healthPickups.removeAll()
         updateShootStatus(now: Date.timeIntervalSinceReferenceDate)
     }
 
     private func mergeScoreboard(_ snapshot: ScoreboardSnapshot) {
+        rememberHostTransform(from: snapshot.players)
         var updated = players
         for player in snapshot.players {
-            updated[player.id] = player
+            updated[player.id] = playerByApplyingNetworkState(player, preservingPoseFrom: updated[player.id])
         }
         players = updated
         phase = snapshot.phase
@@ -459,6 +525,10 @@ final class GameStore: ObservableObject {
     private func broadcastScoreboard(reliably: Bool) {
         let snapshot = ScoreboardSnapshot(phase: phase, players: sortedPlayers)
         network.sendToAll(.game(.scoreboard(snapshot)), reliably: reliably)
+    }
+
+    private func broadcastHealthPickups(reliably: Bool) {
+        network.sendToAll(.game(.healthPickups(healthPickups)), reliably: reliably)
     }
 
     private func tick() {
@@ -474,6 +544,22 @@ final class GameStore: ObservableObject {
             players = updated
             broadcastScoreboard(reliably: true)
             updateShootStatus(now: now)
+        }
+
+        var pickupsChanged = false
+        if healthPickups.count < GameConstants.maxHealthPickups,
+           now - lastHealthPickupSpawnAt >= GameConstants.healthPickupSpawnInterval,
+           spawnHealthPickup(now: now) {
+            pickupsChanged = true
+        }
+
+        if collectHealthPickups(now: now) {
+            pickupsChanged = true
+            broadcastScoreboard(reliably: true)
+        }
+
+        if pickupsChanged {
+            broadcastHealthPickups(reliably: true)
         }
     }
 
@@ -510,6 +596,54 @@ final class GameStore: ObservableObject {
         }
     }
 
+    private func spawnHealthPickup(now: TimeInterval) -> Bool {
+        guard let origin = localPlayer.lastTransform?.position else { return false }
+
+        let angle = Float.random(in: 0..<(Float.pi * 2))
+        let distance = Float.random(in: 0.85...2.25)
+        let position = origin + SIMD3<Float>(
+            cos(angle) * distance,
+            Float.random(in: -0.15...0.25),
+            sin(angle) * distance
+        )
+
+        healthPickups.append(HealthPickup(position: position, spawnTime: now))
+        lastHealthPickupSpawnAt = now
+        return true
+    }
+
+    private func collectHealthPickups(now: TimeInterval) -> Bool {
+        var didCollect = false
+        for player in sortedPlayers where !healthPickups.isEmpty {
+            guard let pickup = GameRules.nearestHealthPickup(for: player, pickups: healthPickups, now: now),
+                  let result = GameRules.applyHealthPickup(
+                    players: players,
+                    pickups: healthPickups,
+                    playerID: player.id,
+                    pickupID: pickup.id
+                  )
+            else {
+                continue
+            }
+
+            players = result.players
+            healthPickups = result.pickups
+            didCollect = true
+        }
+        return didCollect
+    }
+
+    private func triggerLocalHitFeedback() {
+        hitFeedbackTrigger &+= 1
+
+        let impact = UIImpactFeedbackGenerator(style: .heavy)
+        impact.prepare()
+        impact.impactOccurred(intensity: 0.75)
+
+        let notification = UINotificationFeedbackGenerator()
+        notification.notificationOccurred(.warning)
+    }
+
     private func makeHitParticles(at position: SIMD3<Float>, color: PlayerPalette, startTime: TimeInterval) -> [HitEffect] {
         (0..<GameConstants.hitParticleCount).map { _ in
             let angle = Float.random(in: 0..<(Float.pi * 2))
@@ -533,16 +667,60 @@ final class GameStore: ObservableObject {
         }
     }
 
+    private func makeObstacleHitParticles(at position: SIMD3<Float>, color: PlayerPalette, startTime: TimeInterval) -> [HitEffect] {
+        (0..<GameConstants.obstacleHitParticleCount).map { _ in
+            let angle = Float.random(in: 0..<(Float.pi * 2))
+            let horizontalSpeed = Float.random(in: 0.18...0.55)
+            let upwardSpeed = Float.random(in: 0.25...0.65)
+            let velocity = SIMD3<Float>(
+                cos(angle) * horizontalSpeed,
+                upwardSpeed,
+                sin(angle) * horizontalSpeed
+            )
+
+            return HitEffect(
+                id: UUID(),
+                origin: CodableVector3(position),
+                velocity: CodableVector3(velocity),
+                color: color,
+                radius: Float.random(in: 0.016...0.032),
+                lifetime: TimeInterval.random(in: 0.22...0.48),
+                startTime: startTime
+            )
+        }
+    }
+
     private func appendShotIfNeeded(_ shot: Shot) {
         guard !activeShots.contains(where: { $0.id == shot.id }) else { return }
         activeShots.append(shot)
     }
 
     private func mergePlayer(_ player: PlayerState) {
-        if let existing = players[player.id] {
-            players[player.id] = merged(existing: existing, incoming: player)
-        } else if activePlayerCount < GameConstants.maxPlayers || player.id == localPlayerID {
-            players[player.id] = player
+        let existing = players[player.id]
+        if let transform = player.lastTransform {
+            networkPlayerTransforms[player.id] = transform
+        }
+        let didChangeARSession = player.id != localPlayerID &&
+            player.arSessionID != nil &&
+            player.arSessionID != existing?.arSessionID
+
+        if didChangeARSession {
+            participantPoseTimes[player.id] = nil
+        }
+
+        let incoming = playerByDroppingRemotePose(player, existing: existing, resetPose: didChangeARSession)
+        if var existing = players[incoming.id] {
+            if didChangeARSession {
+                existing.lastTransform = nil
+                existing.trackingStatus = .unknown
+            }
+            players[incoming.id] = merged(existing: existing, incoming: incoming)
+        } else if activePlayerCount < GameConstants.maxPlayers || incoming.id == localPlayerID {
+            players[incoming.id] = incoming
+        }
+
+        if incoming.id != localPlayerID, let arSessionID = incoming.arSessionID {
+            applyCachedParticipantTransform(for: incoming.id, arSessionID: arSessionID)
         }
     }
 
@@ -555,13 +733,8 @@ final class GameStore: ObservableObject {
         merged.displayName = incoming.displayName
         merged.color = incoming.color
         merged.arSessionID = incoming.arSessionID ?? existing.arSessionID
-        let hasRecentParticipantPose = participantPoseTimes[incoming.id].map {
-            Date.timeIntervalSinceReferenceDate - $0 < GameConstants.stalePoseInterval
-        } ?? false
-        if !hasRecentParticipantPose {
-            merged.lastTransform = incoming.lastTransform ?? existing.lastTransform
-            merged.trackingStatus = incoming.trackingStatus
-        }
+        merged.lastTransform = existing.lastTransform
+        merged.trackingStatus = existing.trackingStatus
 
         if phase == .lobby {
             merged.status = incoming.status
@@ -569,6 +742,94 @@ final class GameStore: ObservableObject {
         }
 
         return merged
+    }
+
+    private func playerByDroppingRemotePose(
+        _ incoming: PlayerState,
+        existing: PlayerState?,
+        resetPose: Bool
+    ) -> PlayerState {
+        guard incoming.id != localPlayerID else { return incoming }
+
+        var player = incoming
+        if !resetPose, participantPoseTimes[incoming.id] != nil {
+            player.lastTransform = existing?.lastTransform
+            player.trackingStatus = existing?.trackingStatus ?? .unknown
+        } else {
+            player.lastTransform = nil
+            player.trackingStatus = .unknown
+        }
+        return player
+    }
+
+    private func playerByApplyingNetworkState(_ incoming: PlayerState, preservingPoseFrom existing: PlayerState?) -> PlayerState {
+        var player = incoming
+        player.arSessionID = incoming.arSessionID ?? existing?.arSessionID
+        player.lastTransform = existing?.lastTransform
+        player.trackingStatus = existing?.trackingStatus ?? .unknown
+        return player
+    }
+
+    private func applyCachedParticipantTransform(for playerID: UUID, arSessionID: UUID) {
+        guard let snapshot = participantTransformsByARSessionID[arSessionID] else { return }
+        applyParticipantTransform(snapshot, to: playerID)
+    }
+
+    private func applyParticipantTransform(_ snapshot: TransformSnapshot, to playerID: UUID) {
+        participantPoseTimes[playerID] = snapshot.timestamp
+        updatePlayer(playerID) { player in
+            player.lastTransform = snapshot
+            player.trackingStatus = .colocalized
+        }
+    }
+
+    private func rememberHostTransform(from snapshotPlayers: [PlayerState]) {
+        let activeIDs = snapshotPlayers
+            .filter { $0.status != .disconnected }
+            .map(\.id)
+        guard let snapshotHostID = HostElection.hostID(from: activeIDs),
+              let transform = snapshotPlayers.first(where: { $0.id == snapshotHostID })?.lastTransform
+        else {
+            return
+        }
+        networkPlayerTransforms[snapshotHostID] = transform
+    }
+
+    private func hostWorldToLocalTransform(now: TimeInterval) -> simd_float4x4? {
+        guard let hostID else { return nil }
+
+        if hostID == localPlayerID {
+            return matrix_identity_float4x4
+        }
+
+        guard let hostWorldTransform = networkPlayerTransforms[hostID],
+              let localHostTransform = players[hostID]?.lastTransform,
+              players[hostID]?.trackingStatus == .colocalized,
+              now - localHostTransform.timestamp <= GameConstants.stalePoseInterval
+        else {
+            return nil
+        }
+
+        return localHostTransform.matrix * simd_inverse(hostWorldTransform.matrix)
+    }
+
+    private func trustedShotTransform(for shooterID: UUID, now: TimeInterval) -> TransformSnapshot? {
+        guard let shooter = players[shooterID],
+              let transform = shooter.lastTransform
+        else {
+            return nil
+        }
+
+        if shooterID == localPlayerID {
+            return transform
+        }
+
+        guard shooter.trackingStatus == .colocalized,
+              now - transform.timestamp <= GameConstants.stalePoseInterval
+        else {
+            return nil
+        }
+        return transform
     }
 
     private var activePlayerCount: Int {
