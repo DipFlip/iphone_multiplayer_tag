@@ -22,6 +22,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MACCATALYST: "NO"
         CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: L53TFX7UWH
   iPhoneMultiplayerTagTests:
     type: bundle.unit-test
     platform: iOS

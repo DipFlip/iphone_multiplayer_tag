@@ -89,19 +89,22 @@ private struct HUDOverlay: View {
     }
 
     private var shootControls: some View {
-        HStack {
+        VStack(spacing: 12) {
             scoreboardStrip
-            Spacer()
+
             Button(action: store.shoot) {
-                Image(systemName: "scope")
-                    .font(.system(size: 34, weight: .black))
-                    .foregroundStyle(.black)
-                    .frame(width: 86, height: 86)
-                    .background(store.localPlayer.color.swiftUIColor, in: Circle())
-                    .shadow(color: store.localPlayer.color.swiftUIColor.opacity(0.75), radius: 18)
+                HStack(spacing: 12) {
+                    Image(systemName: shootIconName)
+                        .font(.system(size: 28, weight: .black))
+                    Text(shootTitle)
+                        .font(.system(size: 24, weight: .black, design: .rounded))
+                }
+                .foregroundStyle(store.canShoot ? .black : .white.opacity(0.75))
+                .frame(maxWidth: .infinity, minHeight: 76)
+                .background(shootBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .shadow(color: store.canShoot ? store.localPlayer.color.swiftUIColor.opacity(0.7) : .clear, radius: 18)
             }
-            .disabled(!store.localPlayer.isAlive)
-            .opacity(store.localPlayer.isAlive ? 1 : 0.45)
+            .disabled(!store.canShoot)
             .accessibilityLabel("Shoot")
         }
     }
@@ -128,6 +131,29 @@ private struct HUDOverlay: View {
         .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
+    private var shootTitle: String {
+        switch store.shootStatus {
+        case .ready:
+            return "SHOOT"
+        case .cooldown:
+            return "RECHARGING"
+        case .tracking:
+            return "TRACKING"
+        case .respawning:
+            return "RESPAWNING"
+        case .notInRound:
+            return "WAITING"
+        }
+    }
+
+    private var shootIconName: String {
+        store.canShoot ? "scope" : "hourglass"
+    }
+
+    private var shootBackground: Color {
+        store.canShoot ? store.localPlayer.color.swiftUIColor : .black.opacity(0.58)
+    }
+
     private var healthColor: Color {
         switch store.localPlayer.health {
         case 60...:
@@ -142,22 +168,21 @@ private struct HUDOverlay: View {
 
 private struct LobbyOverlay: View {
     @ObservedObject var store: GameStore
+    @State private var nameText = ""
 
     var body: some View {
         VStack {
             Spacer()
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("AR Tag")
-                            .font(.title2.weight(.black))
-                        Text("Host: \(store.hostName)")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.7))
-                    }
-                    Spacer()
-                    readyButton
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("AR Tag")
+                        .font(.title2.weight(.black))
+                    Text("Host: \(store.hostName)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.7))
                 }
+
+                nameReadyRow
 
                 VStack(spacing: 8) {
                     ForEach(store.sortedPlayers) { player in
@@ -174,18 +199,38 @@ private struct LobbyOverlay: View {
             .padding(.horizontal, 18)
             .padding(.bottom, 28)
         }
+        .onAppear {
+            nameText = store.localPlayer.displayName
+        }
     }
 
-    private var readyButton: some View {
-        Button {
-            store.setReady(!store.localPlayer.isReady)
-        } label: {
-            Image(systemName: store.localPlayer.isReady ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(store.localPlayer.isReady ? store.localPlayer.color.swiftUIColor : .white)
-                .frame(width: 48, height: 48)
+    private var nameReadyRow: some View {
+        HStack(spacing: 10) {
+            TextField("Name", text: $nameText)
+                .textInputAutocapitalization(.words)
+                .autocorrectionDisabled()
+                .font(.headline.weight(.bold))
+                .foregroundStyle(.black)
+                .padding(.horizontal, 12)
+                .frame(height: 48)
+                .background(.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+            Button {
+                store.setDisplayName(nameText)
+                store.setReady(true)
+            } label: {
+                HStack(spacing: 7) {
+                    if store.localPlayer.isReady {
+                        Image(systemName: "checkmark")
+                    }
+                    Text("READY")
+                }
+                .font(.headline.weight(.black))
+                .foregroundStyle(.black)
+                .frame(width: 112, height: 48)
+                .background(store.localPlayer.color.swiftUIColor, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
         }
-        .accessibilityLabel(store.localPlayer.isReady ? "Ready" : "Not Ready")
     }
 
     private func playerRow(_ player: PlayerState) -> some View {
@@ -251,9 +296,14 @@ private struct RoundEndedOverlay: View {
                 Button {
                     store.setReady(true)
                 } label: {
-                    Image(systemName: "arrow.clockwise.circle.fill")
-                        .font(.system(size: 44, weight: .bold))
-                        .foregroundStyle(store.localPlayer.color.swiftUIColor)
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.clockwise")
+                        Text("READY")
+                    }
+                    .font(.headline.weight(.black))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(store.localPlayer.color.swiftUIColor, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .accessibilityLabel("Ready for next round")
             }

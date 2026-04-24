@@ -18,6 +18,16 @@ enum GameConstants {
     static let stalePoseInterval: TimeInterval = 1.5
     static let shotCooldown: TimeInterval = 0.35
     static let poseBroadcastInterval: TimeInterval = 0.12
+    static let hitParticleCount = 10
+    static let hitParticleGravity: Float = -3.8
+}
+
+enum ShootStatus: Equatable {
+    case notInRound
+    case tracking
+    case ready
+    case cooldown
+    case respawning
 }
 
 enum PlayerPalette: Int, Codable, CaseIterable, Equatable, Hashable {
@@ -213,9 +223,23 @@ struct Shot: Identifiable, Codable, Equatable {
 
 struct HitEffect: Identifiable, Equatable {
     var id: UUID
-    var position: CodableVector3
+    var origin: CodableVector3
+    var velocity: CodableVector3
     var color: PlayerPalette
+    var radius: Float
+    var lifetime: TimeInterval
     var startTime: TimeInterval
+
+    func position(at time: TimeInterval) -> SIMD3<Float> {
+        let age = max(0, Float(time - startTime))
+        let gravity = SIMD3<Float>(0, GameConstants.hitParticleGravity, 0)
+        return origin.simd + velocity.simd * age + 0.5 * gravity * age * age
+    }
+
+    func scale(at time: TimeInterval) -> Float {
+        let progress = min(1, max(0, Float((time - startTime) / lifetime)))
+        return max(0.05, 1 - progress)
+    }
 }
 
 struct HelloMessage: Codable, Equatable {

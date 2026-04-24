@@ -33,6 +33,7 @@ struct ARGameView: UIViewRepresentable {
         private var rootAnchor: AnchorEntity?
         private var shotEntities: [UUID: ModelEntity] = [:]
         private var peerEntities: [UUID: ModelEntity] = [:]
+        private var peerSmoothedPositions: [UUID: SIMD3<Float>] = [:]
         private var effectEntities: [UUID: ModelEntity] = [:]
 
         init(store: GameStore) {
@@ -166,6 +167,7 @@ struct ARGameView: UIViewRepresentable {
             let remotePlayers = players.filter { $0.id != localPlayerID && $0.status != .disconnected }
             let liveIDs = Set(remotePlayers.map(\.id))
             removeMissingEntities(from: &peerEntities, liveIDs: liveIDs)
+            peerSmoothedPositions = peerSmoothedPositions.filter { liveIDs.contains($0.key) }
 
             for player in remotePlayers {
                 guard let transform = player.lastTransform else { continue }
@@ -178,9 +180,17 @@ struct ARGameView: UIViewRepresentable {
                     peerEntities[player.id] = entity
                     root.addChild(entity)
                 }
-                entity.position = transform.position
-                entity.isEnabled = player.trackingStatus == .colocalized
+
+                let targetPosition = transform.position
+                let currentPosition = peerSmoothedPositions[player.id] ?? targetPosition
+                let distance = simd_distance(currentPosition, targetPosition)
+                let smoothedPosition = distance > 1.5 ? targetPosition : currentPosition + (targetPosition - currentPosition) * 0.18
+                peerSmoothedPositions[player.id] = smoothedPosition
+
+                entity.position = smoothedPosition
+                entity.isEnabled = true
                 entity.scale = player.isAlive ? SIMD3<Float>(repeating: 1) : SIMD3<Float>(repeating: 0.65)
+                updateSphereMaterial(entity, color: player.color, alpha: alpha(for: player))
             }
         }
 
@@ -189,19 +199,17 @@ struct ARGameView: UIViewRepresentable {
             removeMissingEntities(from: &effectEntities, liveIDs: liveIDs)
 
             for effect in effects {
-                let age = max(0, Float(now - effect.startTime))
                 let entity = effectEntities[effect.id] ?? makeSphereEntity(
-                    radius: 0.22,
+                    radius: effect.radius,
                     color: effect.color,
-                    alpha: 0.65
+                    alpha: 0.9
                 )
                 if effectEntities[effect.id] == nil {
                     effectEntities[effect.id] = entity
                     root.addChild(entity)
                 }
-                entity.position = effect.position.simd
-                let scale = 1 + age * 2.8
-                entity.scale = SIMD3<Float>(repeating: scale)
+                entity.position = effect.position(at: now)
+                entity.scale = SIMD3<Float>(repeating: effect.scale(at: now))
             }
         }
 
@@ -217,6 +225,17 @@ struct ARGameView: UIViewRepresentable {
         private func makeSphereEntity(radius: Float, color: PlayerPalette, alpha: CGFloat) -> ModelEntity {
             let material = SimpleMaterial(color: color.uiColor.withAlphaComponent(alpha), isMetallic: false)
             return ModelEntity(mesh: .generateSphere(radius: radius), materials: [material])
+        }
+
+        private func updateSphereMaterial(_ entity: ModelEntity, color: PlayerPalette, alpha: CGFloat) {
+            entity.model?.materials = [SimpleMaterial(color: color.uiColor.withAlphaComponent(alpha), isMetallic: false)]
+        }
+
+        private func alpha(for player: PlayerState) -> CGFloat {
+            if !player.isAlive {
+                return 0.32
+            }
+            return player.trackingStatus == .stale ? 0.42 : 0.82
         }
     }
 }
