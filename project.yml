@@ -1,0 +1,45 @@
+name: iPhoneMultiplayerTag
+options:
+  bundleIdPrefix: com.emil
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+targets:
+  iPhoneMultiplayerTag:
+    type: application
+    platform: iOS
+    sources:
+      - path: iPhoneMultiplayerTag
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.emil.iPhoneMultiplayerTag
+        INFOPLIST_FILE: iPhoneMultiplayerTag/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: "NO"
+        CODE_SIGN_STYLE: Automatic
+  iPhoneMultiplayerTagTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: iPhoneMultiplayerTagTests
+    dependencies:
+      - target: iPhoneMultiplayerTag
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.emil.iPhoneMultiplayerTagTests
+        INFOPLIST_FILE: iPhoneMultiplayerTagTests/Info.plist
+schemes:
+  iPhoneMultiplayerTag:
+    build:
+      targets:
+        iPhoneMultiplayerTag: all
+        iPhoneMultiplayerTagTests: [test]
+    test:
+      gatherCoverageData: false
+      targets:
+        - iPhoneMultiplayerTagTests

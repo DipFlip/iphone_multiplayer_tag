@@ -1,0 +1,434 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0E586D495C2F72572168628D /* NetworkPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB629758DA06133FECC54637 /* NetworkPacket.swift */; };
+		2E54379814C61291FD315CFB /* GameRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E386465D37233FDC5EA73B17 /* GameRulesTests.swift */; };
+		467C0EAEA2EA1A099159B73C /* GameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5879E6F30BE9ED6C052FD51 /* GameRules.swift */; };
+		48373E39494B5BEAFCFEC622 /* HostElectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7E5C23D42DFCD530B50438 /* HostElectionTests.swift */; };
+		4A25B324098A296ACF3A9004 /* HitMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB76A815AEE2BDF2376F9D53 /* HitMathTests.swift */; };
+		5C93469E9AF2C253087948A4 /* GameModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F3B699C7818528B17B9198 /* GameModels.swift */; };
+		70D2C2DFAFA77C3B765F0520 /* ARGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5AE1393E4F1AE3FCAD91C6 /* ARGameView.swift */; };
+		7407413807D8523D7BEE8209 /* MultipeerGameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2165280EBAE2A152F2CD12 /* MultipeerGameSession.swift */; };
+		95BE4D5D4C69CE3B5E308CE5 /* iPhoneMultiplayerTagApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2FADBE1812F92913C3054EA /* iPhoneMultiplayerTagApp.swift */; };
+		A1E1B7508BE458F3826C68CA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00761DCDDFDD50B8717BFA28 /* ContentView.swift */; };
+		C41C6C3EDCDC8CCAFF51DEC5 /* NetworkPacketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32BA274326491377DC3CAB6 /* NetworkPacketTests.swift */; };
+		DA2172C6D829C632091DA709 /* GameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A7FBF7C607350A8024FF5E /* GameStore.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9BF69D5EB774E89EE4B89B2A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D6CB9FF51D2BF46366CF570B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AC0BB2231B5FDD2218915990;
+			remoteInfo = iPhoneMultiplayerTag;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		00761DCDDFDD50B8717BFA28 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		0A7E5C23D42DFCD530B50438 /* HostElectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostElectionTests.swift; sourceTree = "<group>"; };
+		5A6ED7B04E4F0EC8DCB2B686 /* iPhoneMultiplayerTagTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = iPhoneMultiplayerTagTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		74DA4FDEB38471248AE2732A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A32BA274326491377DC3CAB6 /* NetworkPacketTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkPacketTests.swift; sourceTree = "<group>"; };
+		AB629758DA06133FECC54637 /* NetworkPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkPacket.swift; sourceTree = "<group>"; };
+		AB76A815AEE2BDF2376F9D53 /* HitMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HitMathTests.swift; sourceTree = "<group>"; };
+		B5879E6F30BE9ED6C052FD51 /* GameRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRules.swift; sourceTree = "<group>"; };
+		BC2165280EBAE2A152F2CD12 /* MultipeerGameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipeerGameSession.swift; sourceTree = "<group>"; };
+		C2A7FBF7C607350A8024FF5E /* GameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStore.swift; sourceTree = "<group>"; };
+		C6D9C7EFCEB22954DCE56983 /* iPhoneMultiplayerTag.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iPhoneMultiplayerTag.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF5AE1393E4F1AE3FCAD91C6 /* ARGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARGameView.swift; sourceTree = "<group>"; };
+		D2FADBE1812F92913C3054EA /* iPhoneMultiplayerTagApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iPhoneMultiplayerTagApp.swift; sourceTree = "<group>"; };
+		E17419E9874DDFBF5935E4F7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E386465D37233FDC5EA73B17 /* GameRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRulesTests.swift; sourceTree = "<group>"; };
+		F4F3B699C7818528B17B9198 /* GameModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModels.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		2E5A6A81F36A7BAED275544A /* iPhoneMultiplayerTagTests */ = {
+			isa = PBXGroup;
+			children = (
+				E386465D37233FDC5EA73B17 /* GameRulesTests.swift */,
+				AB76A815AEE2BDF2376F9D53 /* HitMathTests.swift */,
+				0A7E5C23D42DFCD530B50438 /* HostElectionTests.swift */,
+				E17419E9874DDFBF5935E4F7 /* Info.plist */,
+				A32BA274326491377DC3CAB6 /* NetworkPacketTests.swift */,
+			);
+			path = iPhoneMultiplayerTagTests;
+			sourceTree = "<group>";
+		};
+		7E5EEC01AC2353FB4EE06F06 = {
+			isa = PBXGroup;
+			children = (
+				B002183CDC00DB4F764E3F44 /* iPhoneMultiplayerTag */,
+				2E5A6A81F36A7BAED275544A /* iPhoneMultiplayerTagTests */,
+				D2CFC613317117D0B9C06FD7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B002183CDC00DB4F764E3F44 /* iPhoneMultiplayerTag */ = {
+			isa = PBXGroup;
+			children = (
+				CF5AE1393E4F1AE3FCAD91C6 /* ARGameView.swift */,
+				00761DCDDFDD50B8717BFA28 /* ContentView.swift */,
+				F4F3B699C7818528B17B9198 /* GameModels.swift */,
+				B5879E6F30BE9ED6C052FD51 /* GameRules.swift */,
+				C2A7FBF7C607350A8024FF5E /* GameStore.swift */,
+				74DA4FDEB38471248AE2732A /* Info.plist */,
+				D2FADBE1812F92913C3054EA /* iPhoneMultiplayerTagApp.swift */,
+				BC2165280EBAE2A152F2CD12 /* MultipeerGameSession.swift */,
+				AB629758DA06133FECC54637 /* NetworkPacket.swift */,
+			);
+			path = iPhoneMultiplayerTag;
+			sourceTree = "<group>";
+		};
+		D2CFC613317117D0B9C06FD7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C6D9C7EFCEB22954DCE56983 /* iPhoneMultiplayerTag.app */,
+				5A6ED7B04E4F0EC8DCB2B686 /* iPhoneMultiplayerTagTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		878E4442D586059E858E5B50 /* iPhoneMultiplayerTagTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 90A46015AC05494815A15866 /* Build configuration list for PBXNativeTarget "iPhoneMultiplayerTagTests" */;
+			buildPhases = (
+				9627CCC38863AF0E18B33F18 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				399EDEA33457CF4F1B70DEAA /* PBXTargetDependency */,
+			);
+			name = iPhoneMultiplayerTagTests;
+			packageProductDependencies = (
+			);
+			productName = iPhoneMultiplayerTagTests;
+			productReference = 5A6ED7B04E4F0EC8DCB2B686 /* iPhoneMultiplayerTagTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		AC0BB2231B5FDD2218915990 /* iPhoneMultiplayerTag */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE99EF26301F5C5F90F2D367 /* Build configuration list for PBXNativeTarget "iPhoneMultiplayerTag" */;
+			buildPhases = (
+				F0A26D8FC36FDA9D1A5D75B2 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = iPhoneMultiplayerTag;
+			packageProductDependencies = (
+			);
+			productName = iPhoneMultiplayerTag;
+			productReference = C6D9C7EFCEB22954DCE56983 /* iPhoneMultiplayerTag.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D6CB9FF51D2BF46366CF570B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					AC0BB2231B5FDD2218915990 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F4513CFAF117B909EF87AE9B /* Build configuration list for PBXProject "iPhoneMultiplayerTag" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7E5EEC01AC2353FB4EE06F06;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D2CFC613317117D0B9C06FD7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AC0BB2231B5FDD2218915990 /* iPhoneMultiplayerTag */,
+				878E4442D586059E858E5B50 /* iPhoneMultiplayerTagTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9627CCC38863AF0E18B33F18 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2E54379814C61291FD315CFB /* GameRulesTests.swift in Sources */,
+				4A25B324098A296ACF3A9004 /* HitMathTests.swift in Sources */,
+				48373E39494B5BEAFCFEC622 /* HostElectionTests.swift in Sources */,
+				C41C6C3EDCDC8CCAFF51DEC5 /* NetworkPacketTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0A26D8FC36FDA9D1A5D75B2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70D2C2DFAFA77C3B765F0520 /* ARGameView.swift in Sources */,
+				A1E1B7508BE458F3826C68CA /* ContentView.swift in Sources */,
+				5C93469E9AF2C253087948A4 /* GameModels.swift in Sources */,
+				467C0EAEA2EA1A099159B73C /* GameRules.swift in Sources */,
+				DA2172C6D829C632091DA709 /* GameStore.swift in Sources */,
+				7407413807D8523D7BEE8209 /* MultipeerGameSession.swift in Sources */,
+				0E586D495C2F72572168628D /* NetworkPacket.swift in Sources */,
+				95BE4D5D4C69CE3B5E308CE5 /* iPhoneMultiplayerTagApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		399EDEA33457CF4F1B70DEAA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AC0BB2231B5FDD2218915990 /* iPhoneMultiplayerTag */;
+			targetProxy = 9BF69D5EB774E89EE4B89B2A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0D120D955BC3B799721D84F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		142E8C1D66D9C011353F749B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = iPhoneMultiplayerTag/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.emil.iPhoneMultiplayerTag;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		4386522716DA4E46CCF279C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				INFOPLIST_FILE = iPhoneMultiplayerTagTests/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.emil.iPhoneMultiplayerTagTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iPhoneMultiplayerTag.app/iPhoneMultiplayerTag";
+			};
+			name = Debug;
+		};
+		44D61D1F8378860B42783A6C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				INFOPLIST_FILE = iPhoneMultiplayerTagTests/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.emil.iPhoneMultiplayerTagTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iPhoneMultiplayerTag.app/iPhoneMultiplayerTag";
+			};
+			name = Release;
+		};
+		D18F945683B0D11B766C44E9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D738EE0168CC69996C9377DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = iPhoneMultiplayerTag/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.emil.iPhoneMultiplayerTag;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		90A46015AC05494815A15866 /* Build configuration list for PBXNativeTarget "iPhoneMultiplayerTagTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4386522716DA4E46CCF279C2 /* Debug */,
+				44D61D1F8378860B42783A6C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EE99EF26301F5C5F90F2D367 /* Build configuration list for PBXNativeTarget "iPhoneMultiplayerTag" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D738EE0168CC69996C9377DB /* Debug */,
+				142E8C1D66D9C011353F749B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F4513CFAF117B909EF87AE9B /* Build configuration list for PBXProject "iPhoneMultiplayerTag" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D18F945683B0D11B766C44E9 /* Debug */,
+				0D120D955BC3B799721D84F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D6CB9FF51D2BF46366CF570B /* Project object */;
+}
